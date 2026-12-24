@@ -56,6 +56,24 @@ jobs:
           path: sulseonban.apk
           if-no-files-found: error
       - if: steps.src.outputs.ready == '1'
+        name: 스토어용 AAB 빌드
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        working-directory: android-app/android
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then echo "스토어용 키가 아직 없어서 건너뛰어요"; exit 0; fi
+          printf '%s' "$KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/store.jks"
+          KEYSTORE_FILE="$RUNNER_TEMP/store.jks" ./gradlew bundleRelease --no-daemon --stacktrace
+          cp app/build/outputs/bundle/release/app-release.aab ../../sulseonban-store.aab
+      - if: steps.src.outputs.ready == '1'
+        name: 스토어용 AAB 올리기
+        uses: actions/upload-artifact@v5
+        with:
+          name: sulseonban-store
+          path: sulseonban-store.aab
+          if-no-files-found: ignore
+      - if: steps.src.outputs.ready == '1'
         name: 내려받기 페이지에 올리기
         env:
           GH_TOKEN: ${{ github.token }}
