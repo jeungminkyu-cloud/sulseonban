@@ -74,6 +74,16 @@ jobs:
           path: sulseonban-store.aab
           if-no-files-found: ignore
       - if: steps.src.outputs.ready == '1'
+        name: 스토어용 AAB를 store 폴더에 두기
+        run: |
+          if [ ! -f sulseonban-store.aab ]; then exit 0; fi
+          mkdir -p store; cp sulseonban-store.aab store/sulseonban-store.aab
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add store/sulseonban-store.aab
+          git commit -qm "스토어용 AAB" || exit 0
+          git push -q
+      - if: steps.src.outputs.ready == '1'
         name: 내려받기 페이지에 올리기
         env:
           GH_TOKEN: ${{ github.token }}
