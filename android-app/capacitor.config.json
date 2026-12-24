@@ -1,0 +1,6 @@
+{
+  "appId": "kr.sulseonban.app",
+  "appName": "술선반",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="16 16 76 76"><rect x="-50" y="-50" width="300" height="300" fill="#A23A32"/><g transform="translate(54 55) scale(0.86) translate(-54 -55)">
+  <!-- 선반 -->
+  <rect x="25" y="70" width="58" height="6" rx="2" fill="#E8D3B6"/>
+  <rect x="25" y="74.2" width="58" height="1.8" rx="0.9" fill="#C9A882"/>
+  <rect x="30" y="76" width="3.2" height="7" rx="1" fill="#C9A882"/>
+  <rect x="74.8" y="76" width="3.2" height="7" rx="1" fill="#C9A882"/>
+  <!-- 키 큰 병 -->
+  <path d="M36.2 29.5 h5.6 v9.2 c0 2.2 1.2 3.2 2.6 4.6 c1.6 1.6 2.6 3.4 2.6 6 V68 a2 2 0 0 1 -2 2 H32.9 a2 2 0 0 1 -2 -2 V49.3 c0 -2.6 1 -4.4 2.6 -6 c1.4 -1.4 2.6 -2.4 2.6 -4.6 z" fill="#FBF8F3"/>
+  <rect x="35.6" y="27.2" width="6.8" height="3.2" rx="1" fill="#FBF8F3"/>
+  <rect x="32.9" y="52" width="12.2" height="9" rx="1.2" fill="#A23A32" opacity="0.92"/>
+  <!-- 둥근 병 -->
+  <path d="M51.3 47.5 h4.4 v4.2 c4.4 1.4 7.3 5.2 7.3 9.6 c0 3.6 -1.6 6.4 -3.6 8.7 H47.6 c-2 -2.3 -3.6 -5.1 -3.6 -8.7 c0 -4.4 2.9 -8.2 7.3 -9.6 z" fill="#F1C9A6"/>
+  <rect x="50.8" y="45.4" width="5.4" height="2.8" rx="1" fill="#F1C9A6"/>
+  <!-- 쿠프 잔 + 체리 -->
+  <path d="M63.6 53.2 h17.2 c0 5.4 -3.9 9.3 -8.6 9.3 s-8.6 -3.9 -8.6 -9.3 z" fill="#FBF8F3"/>
+  <rect x="71.3" y="62" width="1.8" height="6.4" fill="#FBF8F3"/>
+  <path d="M67.4 70 c0 -1.4 2.1 -2 4.8 -2 s4.8 0.6 4.8 2 z" fill="#FBF8F3"/>
+  <path d="M73.6 52.8 c0.4 -3.2 2 -5.6 4.6 -7.2" stroke="#C9A882" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+  <circle cx="72.6" cy="52.6" r="3.3" fill="#F7E7DA"/>
+  <circle cx="71.6" cy="51.5" r="0.9" fill="#fff" opacity="0.55"/>
+</g></svg>

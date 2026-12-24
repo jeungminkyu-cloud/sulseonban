@@ -1,0 +1,45 @@
+술선반 안드로이드 앱 프로젝트 (Capacitor 8)
+
+[처음 한 번]
+1. PC에 Android Studio 설치: https://developer.android.com/studio
+2. 이 압축을 풀고 Android Studio에서 File > Open > 압축 푼 폴더 안의 android 폴더 선택
+3. 아래쪽에서 Gradle 동기화가 끝날 때까지 기다리기 (처음엔 필요한 파일을 내려받느라 몇 분 걸려요)
+
+[내 폰에 바로 설치해 보기]
+4. 폰: 설정 > 휴대전화 정보 > 소프트웨어 정보 > 빌드번호 7번 눌러 개발자 모드 켜기 > 개발자 옵션 > USB 디버깅 켜기
+5. USB로 PC에 연결 → Android Studio 위쪽 기기 목록에서 내 폰 선택 → ▶ Run
+
+[스토어에 올릴 파일 만들기]
+6. Build > Generate Signed App Bundle / APK > Android App Bundle > Next
+7. Key store path 옆 Create new… → 저장 위치·비밀번호·이름 입력 → OK
+   ※ 이 키 파일(.jks)과 비밀번호는 꼭 백업하세요. 업데이트할 때 계속 필요해요.
+8. release 선택 → Create → app/release/app-release.aab 가 생김 → 이 파일을 플레이 콘솔에 올림
+
+[알아 둘 것]
+- 앱 고유 이름(패키지명)은 kr.sulseonban.app 으로 넣어 뒀어요. 첫 업로드 뒤에는 바꿀 수 없으니, 바꾸고 싶으면 업로드 전에 말해 주세요.
+- 앱 화면과 내용은 www 폴더에 있어요. 내용(레시피·만화)은 나중에 웹 호스팅 주소를 넣으면 앱 업데이트 없이 바뀌어요.
+- 아이콘(체리색 바탕 선반)과 시작 화면(크림색 바탕)을 넣어 뒀어요. 어두운 모드용 시작 화면도 따로 있어요.
+- 글꼴은 앱 안에 들어 있어서 인터넷이 없어도 제 글꼴로 보여요.
+- 업데이트를 올릴 때마다 android/app/build.gradle 의 versionCode 숫자를 1씩 올려야 해요(1 → 2 → 3).
+
+[v1.11] 안드로이드 뒤로 가기 처리를 위해 @capacitor/app 플러그인을 넣었어요. 압축을 풀면 node_modules 안에 같이 들어 있으니 그대로 Android Studio로 열면 돼요.
+
+[GitHub에서 APK 자동으로 받기]
+1. 이 폴더(android-app)와 .github 폴더가 sulseonban 저장소에 올라가 있으면, main에 올릴 때마다 GitHub가 APK를 만들어요.
+2. 저장소 페이지 > Actions 탭 > 맨 위 'APK 만들기' 실행 기록(초록 체크) > 맨 아래 Artifacts의 sulseonban-apk 를 누르면 zip으로 내려받아져요.
+3. zip 안의 app-debug.apk 를 휴대전화로 옮겨 열면 설치돼요. (출처를 알 수 없는 앱 설치 허용이 필요할 수 있어요)
+4. 이 APK는 시험용이에요. 플레이 스토어에는 위 순서대로 Android Studio에서 만든 .aab 를 올려요.
+5. 다시 만들고 싶으면 Actions > APK 만들기 > Run workflow 를 누르면 돼요.
+
+[v1.13] 하단 배너 광고(Google AdMob)와 Capacitor 9 틀
+- 안드로이드 프로젝트를 Capacitor 9 기본 틀로 올렸어요: Android Gradle Plugin 9.4.1, Gradle 9.8.2, compileSdk/targetSdk 37, minSdk 26(안드로이드 8.0 이상).
+- 명령어(npx cap sync)를 직접 돌릴 때는 Node.js 24 이상이 필요해요. GitHub Actions는 자동으로 24를 써요.
+- 지금 광고는 구글 테스트 광고예요("Test Ad" 표시). 눌러도 괜찮아요.
+- 출시 전에 바꿀 곳 3군데:
+  1) android/app/src/main/res/values/strings.xml 의 admob_app_id → 내 AdMob 앱 ID(물결표 ~ 들어간 것)
+  2) 앱 코드의 AD.unit → 내 배너 광고 단위 ID(빗금 / 들어간 것)
+  3) 앱 코드의 AD.test → false
+  ※ 2), 3)은 제가 바꿔서 드릴게요. 테스트 중에 실제 광고를 직접 누르면 계정이 정지될 수 있어요.
+
+[v1.14] 그림체 바꿈
+- 병·과일·잔·작은 아이콘을 외곽선 없는 평면 포스터체로 다시 그렸어요. 화면 배치와 색은 그대로예요.
