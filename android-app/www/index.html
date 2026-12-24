@@ -258,7 +258,7 @@ window.SULSEONBAN_CONTENT="https://jeungminkyu-cloud.github.io/sulseonban/";
 V.innerHTML='<p class="boot">불러오는 중…</p>';
 const get=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 const both=b=>Promise.all([get(b+'content/app.json'),get(b+'content/comics.json')]);
-const go=(d,cm,b)=>{V.innerHTML='';window.__D=d;window.__CM=cm;window.__CB=b;const s=document.createElement('script');s.src='app.js?v=8ff00573';document.body.appendChild(s)};
+const go=(d,cm,b)=>{V.innerHTML='';window.__D=d;window.__CM=cm;window.__CB=b;const s=document.createElement('script');s.src='app.js?v=41fc2b98';document.body.appendChild(s)};
 const fail=()=>{V.innerHTML='<p class="boot">내용을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.</p>'};
 const local=()=>both('').then(([d,cm])=>go(d,cm,'')).catch(fail);
 if(!B){local();return}

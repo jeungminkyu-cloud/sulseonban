@@ -5,5 +5,5 @@
     <string name="package_name">kr.sulseonban.app</string>
     <string name="custom_url_scheme">kr.sulseonban.app</string>
     <!-- 구글 테스트 앱 ID. 출시 전 내 AdMob 앱 ID로 교체 -->
-    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
+    <string name="admob_app_id">ca-app-pub-3575985632914980~1712798533</string>
 </resources>

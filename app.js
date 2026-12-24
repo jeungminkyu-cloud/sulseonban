@@ -609,7 +609,7 @@ window.addEventListener('hashchange',()=>{try{if(!history.state)history.replaceS
 try{if(!history.state||history.state.sh)history.replaceState({sb:history.state&&history.state.sb||'root'},'')}catch(e){}
 // ---- 광고(하단 배너) ----
 // 지금은 구글 테스트 광고. 출시 전 unit을 내 AdMob 배너 광고 단위 ID로, test를 false로 바꾸기
-const AD={unit:'ca-app-pub-3940256099942544/9214589741',test:true,gap:12};
+const AD={unit:'ca-app-pub-3575985632914980/3537016095',test:false,gap:12};
 let adStarted=false;
 function adSpace(h){const r=document.documentElement;if(h>0){r.style.setProperty('--adh',(Math.ceil(h)+AD.gap)+'px');r.classList.add('hasad')}else{r.style.removeProperty('--adh');r.classList.remove('hasad')}}
 async function adStart(){
