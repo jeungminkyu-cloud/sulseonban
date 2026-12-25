@@ -67,7 +67,7 @@ function status(r){
  });
  return {miss,subs};
 }
-const can=r=>status(r).miss.length===0;
+const can=r=>status(r).miss.length===0; const KO=(a,b)=>a.name.localeCompare(b.name,'ko'); const KITS=[{n:'진 한 병',ids:['gin','lemon','lime','soda','campari','sweet_vermouth','dry_vermouth']},{n:'럼 한 병',ids:['white_rum','lime','soda','mint','cola']},{n:'테킬라 한 병',ids:['tequila','triple_sec','lime','orange_juice','grenadine','grapefruit_soda']},{n:'위스키 한 병',ids:['bourbon','lemon','angostura','soda','sweet_vermouth','egg_white']}].map(k=>({n:k.n,ids:k.ids.filter(id=>ING[id]).map(sid)})); const kitCount=ids=>{const has=id=>PANTRY.includes(id)||ids.includes(sid(id));return R.filter(r=>r.ings.every(g=>g.opt||has(g.id)||(SUBS[g.id]||[]).some(has))).length};
 const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1);return w+((c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b)};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const kdate=s=>{const [,m,d]=s.split('-');return (+m)+'월 '+(+d)+'일'};
@@ -254,7 +254,7 @@ function shelfSVG(lab){
  const items=SHELF_ITEMS.filter(id=>S.shelf[id]).sort((a,b)=>D.groups.indexOf(ING[a].type)-D.groups.indexOf(ING[b].type));
  const per=8,rows=Math.max(1,Math.ceil(items.length/per)),RH=122,K=items.length>6?.98:1.06;
  let s=`<svg viewBox="0 0 360 ${rows*RH+22}" role="img" aria-label="내 선반: ${esc(items.map(sname).join(', ')||'비어 있음')}">`;
- if(!items.length)s+=`<text x="180" y="72" text-anchor="middle" font-size="14" style="fill:var(--sub)">선반이 비어 있어요</text>${plank(112,8,352)}`;
+ if(!items.length){const gh=(x,h,w,n)=>`<path d="M${x-w} 111V${111-h+16}Q${x-w} ${111-h} ${x-n} ${111-h-8}V${111-h-30}H${x+n}V${111-h-8}Q${x+w} ${111-h} ${x+w} ${111-h+16}V111Z" fill="none" style="stroke:var(--sp-faint)" stroke-width="1.6" stroke-dasharray="5 4" stroke-linejoin="round"/>`;s+=gh(128,52,15,5)+gh(166,64,13,4.5)+gh(204,44,17,6)+`<ellipse cx="240" cy="101" rx="14" ry="10" fill="none" style="stroke:var(--sp-faint)" stroke-width="1.6" stroke-dasharray="5 4"/>`+plank(112,8,352)}
  for(let r=0;r<rows;r++){
   const L=items.slice(r*per,(r+1)*per),y=r*RH+112,ws=L.map(id=>SW(id)*K+7),tot=ws.reduce((a,b)=>a+b,0);let x=180-tot/2;
   L.forEach((id,i)=>{const cx=x+ws[i]/2;x+=ws[i];s+=`<g transform="translate(${cx.toFixed(1)} ${y}) scale(${K})">${art(id,{drop:'var(--wsh)'})}</g>`});
@@ -415,19 +415,21 @@ function Stage(r,host){
 /* ---------- 화면 ---------- */
 let rq='',rf='all',rc='all',sf='all',cups=1,stage=null,raf=0,paused=false,openSheet='';
 const head=(t)=>`<div class="sh"><h2>${LH[t]||t}</h2><button class="icon" data-act="close" aria-label="닫기">${ic('close',18)}</button></div>`;
-function ingLine(r){return r.ings.filter(g=>!PANTRY.includes(g.id)).map(g=>short(ING[g.id].name)).filter((v,i,a)=>a.indexOf(v)===i).slice(0,4).join(' · ')}
+function ingLine(r){return r.ings.filter(g=>!PANTRY.includes(g.id)).map(g=>short(ING[g.id].name)).filter((v,i,a)=>a.indexOf(v)===i).slice(0,4).join('\u00a0· ')}
 function recipeRow(r){const st=status(r);const sub=st.miss.length?`<small class="miss">없는 재료: ${st.miss.map(x=>short(sname(x))).join(', ')}</small>`:`<small>${esc(ingLine(r))}</small>`;return `<a class="row" href="#r-${hid(r.id)}"><span class="thumb">${drinkIcon(r,34)}</span><span class="grow"><b>${r.name}${S.favs.includes(r.id)?` <span style="color:var(--acc)">${ic('heart',13,'currentColor')}</span>`:''}</b>${sub}</span>${ic('chev',18)}</a>`}
 function shelfView(){
- const n=Object.keys(S.shelf).length,ok=R.filter(can);
+ const n=Object.keys(S.shelf).length,ok=R.filter(can).sort(KO);
  const grp={};R.filter(r=>!can(r)).forEach(r=>{const m=status(r).miss.slice().sort(),sf=m.every(soft);if(m.length===1||(sf&&m.length<=3)){const k=m.join('+');(grp[k]=grp[k]||{ids:m,sf,buy:m.every(x=>BUYU[x]),rs:[]}).rs.push(r)}});
  const ulA=Object.values(grp).sort((a,b)=>(b.sf-a.sf)||(b.buy-a.buy)||(a.ids.length-b.ids.length)||(b.rs.length-a.rs.length));
  const ul=[...ulA.filter(g=>g.sf).slice(0,6),...ulA.filter(g=>!g.sf).slice(0,4)];
- const names=SHELF_ITEMS.filter(id=>S.shelf[id]).sort((a,b)=>D.groups.indexOf(ING[a].type)-D.groups.indexOf(ING[b].type)).map(id=>short(sname(id))).join(' · ');
+ const names=SHELF_ITEMS.filter(id=>S.shelf[id]).sort((a,b)=>D.groups.indexOf(ING[a].type)-D.groups.indexOf(ING[b].type)).map(id=>short(sname(id))).join('\u00a0· ');
  let h=`<div class="wall"><div class="hd"><h1>${LT['선반']}<small>병 ${n}개</small></h1><div class="hdr"><claude-share></claude-share><button class="icon" data-act="settings" aria-label="설정">${ic('sliders')}</button></div></div><div class="shelf">${shelfSVG()}</div></div>`;
- h+=`<div class="names"><p>${n?names:'가진 병을 골라 선반을 채워 보세요.'}</p><button class="lnk" data-act="edit">${ic('pen',14)}${n?'편집':'병 고르기'}</button></div>`;
+ if(!n){h+=`<div class="start"><p class="st1">가진 술을 선반에 올리면<br>지금 만들 수 있는 칵테일을 찾아 드려요.</p><button class="btn pri" data-act="edit">${ic('pen',16)} 가진 술 고르기</button><p class="st2">자주 있는 조합으로 한 번에 채우기</p><div class="kits">${KITS.map((k,i)=>`<button class="kit" data-act="kit" data-k="${i}"><span class="km">${k.ids.filter(id=>ING[id].abv>0).slice(0,2).map(id=>mini(id,30)).join('')}</span><span class="kt"><b>${k.n}</b><small>${esc(k.ids.map(id=>short(sname(id))).join('\u00a0· '))}</small></span><em>${kitCount(k.ids)}잔</em></button>`).join('')}</div><p class="st3">고른 뒤에도 편집에서 언제든 빼거나 더할 수 있어요.</p></div>`;}else{
+ h+=`<div class="names"><p>${names}</p><button class="lnk" data-act="edit">${ic('pen',14)}${n?'편집':'병 고르기'}</button></div>`;
  h+=`<div class="sec"><h2 class="sp">${spot('can')}${LH['지금 만들 수 있는 잔']}</h2><small class="n">${ok.length}잔</small></div>`;
  h+=ok.length?`<div class="rows">${ok.map(recipeRow).join('')}</div>`:`<div class="empty">가진 병을 선반에 올리면, 만들 수 있는 잔이 여기 나와요.</div>`;
- if(ul.length){h+=`<div class="sec"><h2 class="sp">${spot('fill')}${LH['채우면 만들 수 있는 잔']}</h2></div>${ul.some(g=>g.ids.some(id=>BUYU[id]))?`<p class="disc ulkd">${DISC}</p>`:''}<div class="ulk">${ul.map(g=>`<div class="mc"><div class="mh"><span class="mi">${g.ids.slice(0,3).map(id=>mini(id,g.ids.length>1?28:34)).join('')}</span><b>${g.ids.map(id=>BUYU[id]?`<a class="buyl" href="${BUYU[id]}" target="_blank" rel="noopener sponsored">${short(sname(id))}</a>`:short(sname(id))).join(' · ')}</b><em>+${g.rs.length}잔</em></div><small>${g.rs.map(r=>`<a href="#r-${hid(r.id)}">${r.name}</a>`).join(' · ')}</small><button class="lnk" data-add="${g.ids.join(',')}">${ic('plus',14)}선반에 추가</button></div>`).join('')}</div>`}
+  }
+ if(ul.length){h+=`<div class="sec"><h2 class="sp">${spot('fill')}${LH['채우면 만들 수 있는 잔']}</h2></div>${ul.some(g=>g.ids.some(id=>BUYU[id]))?`<p class="disc ulkd">${DISC}</p>`:''}<div class="ulk">${ul.map(g=>`<div class="mc"><div class="mh"><span class="mi">${g.ids.slice(0,3).map(id=>mini(id,g.ids.length>1?28:34)).join('')}</span><b>${g.ids.map(id=>BUYU[id]?`<a class="buyl" href="${BUYU[id]}" target="_blank" rel="noopener sponsored">${short(sname(id))}</a>`:short(sname(id))).join('\u00a0· ')}</b><em>+${g.rs.length}잔</em></div><small>${g.rs.map(r=>`<a href="#r-${hid(r.id)}">${r.name}</a>`).join('\u00a0· ')}</small><button class="lnk" data-add="${g.ids.join(',')}">${ic('plus',14)}선반에 추가</button></div>`).join('')}</div>`}
  return h;
 }
 function recipesView(){
@@ -441,6 +443,7 @@ function recipeList(){
   if(rf==='tin'&&r.vessel!=='tin')return false;if(rf==='mix'&&r.vessel!=='mix')return false;if(rf==='build'&&r.vessel)return false;
   if(!w)return true;if(ch)return cho(norm(r.name)).includes(w)||r.ings.some(g=>cho(norm(ING[g.id].name)).includes(w));return norm(r.name+r.en+r.ings.map(g=>ING[g.id].name+ING[g.id].en+sname(g.id)).join('')).includes(w);
  });
+ if(Object.keys(S.shelf).length){const mc=new Map(L.map(r=>[r,status(r).miss.length]));L.sort((a,b)=>mc.get(a)-mc.get(b)||KO(a,b))}else L.sort(KO);
  return `<p class="cnt0">${L.length}잔</p>`+(L.length?`<div class="rows" style="margin-top:8px">${L.map(recipeRow).join('')}</div>`:`<div class="empty" style="margin-top:8px">조건에 맞는 칵테일이 없어요.</div>`);
 }
 function recipeView(r){
@@ -494,7 +497,7 @@ function logView(){
 function storiesView(){
  const pick=r=>sf==='all'||sf==='comic'?best(r):r.fun.filter(f=>f.k===sf).reduce((a,f)=>fsc(f)>fsc(a)?f:a);
  const L=R.filter(r=>HAS(r)&&(sf==='all'||(sf==='comic'?!!CM[r.id]:r.fun.some(f=>f.k===sf)))).sort((a,b)=>(!!CM[b.id]-!!CM[a.id])||(fscore(b)-fscore(a)));
- return `<div class="hd"><div><h1>${LT['이야기']}</h1><p>${Object.keys(CM).length}편은 만화로 볼 수 있어요</p></div>${hspot('stories')}</div><div class="chips" role="group" aria-label="이야기 주제" style="margin-top:18px">${[['all','전체'],['comic','만화'],...TOPICS.filter(([k])=>R.some(r=>HAS(r)&&r.fun.some(f=>f.k===k)))].map(([k,l])=>`<button class="chip" data-sf="${k}" aria-pressed="${sf===k}">${l}</button>`).join('')}</div><p class="cnt0">${L.length}잔</p><div class="rows" style="margin-top:8px">${L.map(r=>`<a class="row" href="#s-${hid(r.id)}"><span class="thumb">${drinkIcon(r,30)}</span><span class="grow"><b>${r.name}${CM[r.id]?' <span class="pill cmk">만화</span>':''}</b><small class="clamp">${esc(pick(r).t)}</small></span>${ic('chev',18)}</a>`).join('')}</div>`;
+ return `<div class="hd"><div><h1>${LT['이야기']}</h1><p>${Object.keys(CM).length}편은 만화로 볼 수 있어요</p></div>${hspot('stories')}</div><div class="chips" role="group" aria-label="이야기 주제" style="margin-top:18px">${[['all','전체'],['comic','만화'],...TOPICS.filter(([k])=>R.some(r=>HAS(r)&&r.fun.some(f=>f.k===k)))].map(([k,l])=>`<button class="chip" data-sf="${k}" aria-pressed="${sf===k}">${l}</button>`).join('')}</div><p class="cnt0">${L.length}편</p><div class="rows" style="margin-top:8px">${L.map(r=>`<a class="row" href="#s-${hid(r.id)}"><span class="thumb">${drinkIcon(r,30)}</span><span class="grow"><b>${r.name}${CM[r.id]?' <span class="pill cmk">만화</span>':''}</b><small class="clamp">${esc(pick(r).t)}</small></span>${ic('chev',18)}</a>`).join('')}</div>`;
 }
 function storyView(r){
  const ok=r.fun.filter(f=>f.v),tl=r.fun.filter(f=>!f.v),li=f=>`<li><span class="tk">${TK[f.k]}</span>${esc(f.t)}</li>`;
@@ -513,15 +516,16 @@ function ingHit(id,gp,q){if(!q)return true;const it=ING[id],ko=norm(it.name+snam
 function editSheet(){
  openSheet='edit';
  let eq='',eo=false;
- const sh=sheet(head('선반 편집')+`<p class="note" style="margin-top:2px">가진 재료를 골라 주세요. 설탕·설탕 시럽·물·얼음은 늘 있다고 보고 계산해요.</p><div class="eshd"><label class="search">${ic('search')}<input id="eq" type="search" placeholder="재료 이름 · 초성 · 영어" autocomplete="off" aria-label="재료 검색"></label><div class="chips" role="group" aria-label="보기"><button class="chip" data-eo="0" aria-pressed="true">전체</button><button class="chip" data-eo="1" aria-pressed="false">가진 것</button></div></div><div id="el"></div>`);
+ const sh=sheet(head('선반 편집')+`<p class="note" style="margin-top:2px">가진 재료를 골라 주세요. 설탕·설탕 시럽·물·얼음은 늘 있다고 보고 계산해요.</p><div class="eshd"><label class="search">${ic('search')}<input id="eq" type="search" placeholder="재료 이름 · 초성 · 영어" autocomplete="off" aria-label="재료 검색"></label><div class="chips" role="group" aria-label="보기"><button class="chip" data-eo="0" aria-pressed="true">전체</button><button class="chip" data-eo="1" aria-pressed="false">가진 것</button></div></div><div id="el"></div><div class="edone"><button class="btn pri" data-act="close" id="ecnt"></button></div>`);
  const draw=()=>{const q=norm(eq);let n=0;const html=D.groups.map(gp=>{const L=SHELF_ITEMS.filter(id=>ING[id].type===gp&&(!eo||S.shelf[id])&&ingHit(id,gp,q));n+=L.length;return L.length?`<p class="grp">${gp}</p><div class="tiles">${L.map(id=>`<button class="tile" data-tog="${id}" aria-pressed="${!!S.shelf[id]}"><span class="ck">${ic('check',12)}</span><span class="tb">${mini(id,44)}</span>${sname(id)}</button>`).join('')}</div>`:''}).join('');sh.querySelector('#el').innerHTML=n?(q?`<p class="cnt0" style="margin:14px 0 0">${n}개</p>`:'')+html:`<div class="empty" style="margin-top:14px">${q?`‘${esc(eq.trim())}’에 맞는 재료가 없어요.`:'아직 고른 재료가 없어요.'}</div>`};
- draw();
+ const cnt=()=>{const b=sh.querySelector('#ecnt');if(b){const n=Object.keys(S.shelf).length;b.textContent=n?`완료 · 병 ${n}개 · ${R.filter(can).length}잔 만들 수 있어요`:'닫기'}};
+ draw();cnt();
  const inp=sh.querySelector('#eq');inp.addEventListener('input',()=>{eq=inp.value;draw()});
- sh.addEventListener('click',e=>{const c=e.target.closest('[data-eo]');if(c){eo=c.dataset.eo==='1';sh.querySelectorAll('[data-eo]').forEach(x=>x.setAttribute('aria-pressed',x===c));draw();return}const b=e.target.closest('[data-tog]');if(!b)return;const id=b.dataset.tog;if(S.shelf[id])delete S.shelf[id];else S.shelf[id]={};save();b.setAttribute('aria-pressed',!!S.shelf[id]);if(eo&&!S.shelf[id])draw()});
+ sh.addEventListener('click',e=>{const c=e.target.closest('[data-eo]');if(c){eo=c.dataset.eo==='1';sh.querySelectorAll('[data-eo]').forEach(x=>x.setAttribute('aria-pressed',x===c));draw();return}const b=e.target.closest('[data-tog]');if(!b)return;const id=b.dataset.tog;if(S.shelf[id])delete S.shelf[id];else S.shelf[id]={};save();cnt();b.setAttribute('aria-pressed',!!S.shelf[id]);if(eo&&!S.shelf[id])draw()});
 }
 function setSheet(){
  openSheet='set';
- const sh=sheet(head('설정')+`<h3 style="font-size:17px;margin-top:10px">${LH['내 잔 재기']}</h3><p class="note" style="margin-top:4px">소주잔·숟가락 단위로 볼 때 기준이 돼요.</p><label class="field"><span>소주 1병(360 ml)은 내 소주잔으로 몇 잔인가요</span><input id="sojuN" type="number" min="3" max="15" step="1" value="${S.set.sojuN}"></label><label class="field"><span>소주잔 하나를 숟가락 몇 번에 채우나요</span><input id="spoonN" type="number" min="2" max="12" step="1" value="${S.set.spoonN}"></label><p class="note" id="calc"></p><label class="field"><span>기본 계량 단위</span><select id="unit">${[['ml','ml'],['oz','oz'],['soju','소주잔'],['spoon','숟가락'],['ratio','비율']].map(([u,l])=>`<option value="${u}"${S.set.unit===u?' selected':''}>${l}</option>`).join('')}</select></label><h3 style="font-size:17px;margin-top:28px">${LH['데이터']}</h3><p class="note" style="margin-top:4px">선반과 기록은 이 휴대전화에만 저장돼요.</p><button class="btn" data-act="reset" style="margin-top:12px;width:100%">모두 지우기</button><div class="links"><button class="lnk" data-act="terms">이용 안내</button><button class="lnk" data-act="privacy">개인정보 처리방침</button><button class="lnk" data-act="licenses">오픈소스 라이선스</button></div><p class="note" style="margin-top:8px">시험판 v1.14 · 문의 <a href="mailto:jeungminkyu@gmail.com">jeungminkyu@gmail.com</a></p>`);
+ const sh=sheet(head('설정')+`<h3 style="font-size:17px;margin-top:10px">${LH['내 잔 재기']}</h3><p class="note" style="margin-top:4px">소주잔·숟가락 단위로 볼 때 기준이 돼요.</p><label class="field"><span>소주 1병(360 ml)은 내 소주잔으로 몇 잔인가요</span><input id="sojuN" type="number" min="3" max="15" step="1" value="${S.set.sojuN}"></label><label class="field"><span>소주잔 하나를 숟가락 몇 번에 채우나요</span><input id="spoonN" type="number" min="2" max="12" step="1" value="${S.set.spoonN}"></label><p class="note" id="calc"></p><label class="field"><span>기본 계량 단위</span><select id="unit">${[['ml','ml'],['oz','oz'],['soju','소주잔'],['spoon','숟가락'],['ratio','비율']].map(([u,l])=>`<option value="${u}"${S.set.unit===u?' selected':''}>${l}</option>`).join('')}</select></label><h3 style="font-size:17px;margin-top:28px">${LH['데이터']}</h3><p class="note" style="margin-top:4px">선반과 기록은 이 휴대전화에만 저장돼요.</p><button class="btn" data-act="reset" style="margin-top:12px;width:100%">모두 지우기</button><div class="links"><button class="lnk" data-act="terms">이용 안내</button><button class="lnk" data-act="privacy">개인정보 처리방침</button><button class="lnk" data-act="licenses">오픈소스 라이선스</button></div><p class="note" style="margin-top:8px">v1.15 · 문의 <a href="mailto:jeungminkyu@gmail.com">jeungminkyu@gmail.com</a></p>`);
  const upd=()=>{S.set.sojuN=Math.min(15,Math.max(3,+sh.querySelector('#sojuN').value||7));S.set.spoonN=Math.min(12,Math.max(2,+sh.querySelector('#spoonN').value||5));S.set.unit=sh.querySelector('#unit').value;save();sh.querySelector('#calc').textContent=`소주잔 ${f1(sojuMl())} ml · 숟가락 ${f1(spoonMl())} ml`};
  sh.addEventListener('input',upd);sh.addEventListener('change',e=>{upd();if(e.target.id==='sojuN')e.target.value=S.set.sojuN;if(e.target.id==='spoonN')e.target.value=S.set.spoonN});upd();
 }
@@ -591,7 +595,7 @@ document.addEventListener('click',e=>{
  const a=t.dataset.act;
  if(a==='back'){let inApp=false;try{inApp=!!(history.state&&history.state.sb==='in')}catch(e){}if(inApp)history.back();else location.hash=rt.v==='s'?'stories':'recipes';return}
  if(a==='close'){close();return}
- if(a==='edit')editSheet();if(a==='settings')setSheet();
+ if(a==='edit')editSheet();if(a==='kit'){const k=KITS[+t.dataset.k];if(k){k.ids.forEach(id=>{if(!S.shelf[id])S.shelf[id]={}});save();render();toast(`${k.n} 조합 ${k.ids.length}가지를 올렸어요. 편집에서 바꿀 수 있어요.`)}return}if(a==='settings')setSheet();
  if(a==='privacy'){docSheet('개인정보 처리방침','privacy.html');return}
  if(a==='licenses'){docSheet('오픈소스 라이선스','licenses.html');return}
  if(a==='terms'){termsSheet();return}
@@ -630,7 +634,7 @@ async function adStart(){
 }
 function gate(){
  const L=$('#layer');
- L.innerHTML=`<div class="gate" role="dialog" aria-modal="true" aria-labelledby="gt1"><svg viewBox="0 0 300 150" width="220" style="margin:0 auto 12px" aria-hidden="true"><g transform="translate(70 128)">${art('gin')}</g><g transform="translate(112 128)">${art('campari')}</g><g transform="translate(152 128)">${art('bourbon')}</g><g transform="translate(222 128) scale(1.1)">${glassSVG(RB.negroni,.8,nid(),{ice:true})}</g><rect x="24" y="128" width="252" height="6" rx="3" style="fill:var(--wood)"/></svg><h1 id="gt1">${LT['술선반']}</h1><p>집에 있는 술로 만드는 칵테일</p><p class="note" style="margin:22px 0 10px">만 19세 이상만 이용할 수 있어요.</p><p class="warn">지나친 음주는 건강을 해쳐요. 마신 뒤에는 운전하지 말고, 임신 중에는 마시지 마세요.</p><button class="btn pri" id="gy">만 19세 이상입니다</button><button class="btn" id="gn">아니요</button><p class="note">시험판 v1.14 · IBA 공식 칵테일 102잔</p></div>`;
+ L.innerHTML=`<div class="gate" role="dialog" aria-modal="true" aria-labelledby="gt1"><svg viewBox="0 0 300 150" width="220" style="margin:0 auto 12px" aria-hidden="true"><g transform="translate(70 128)">${art('gin')}</g><g transform="translate(112 128)">${art('campari')}</g><g transform="translate(152 128)">${art('bourbon')}</g><g transform="translate(222 128) scale(1.1)">${glassSVG(RB.negroni,.8,nid(),{ice:true})}</g><rect x="24" y="128" width="252" height="6" rx="3" style="fill:var(--wood)"/></svg><h1 id="gt1">${LT['술선반']}</h1><p>집에 있는 술로 만드는 칵테일</p><p class="note" style="margin:22px 0 10px">만 19세 이상만 이용할 수 있어요.</p><p class="warn">지나친 음주는 건강을 해쳐요. 마신 뒤에는 운전하지 말고, 임신 중에는 마시지 마세요.</p><button class="btn pri" id="gy">만 19세 이상입니다</button><button class="btn" id="gn">아니요</button><p class="note">v1.15 · IBA 공식 칵테일 102잔</p></div>`;
  $('#gy').onclick=()=>{S.ageOk=true;save();L.innerHTML='';adStart()};
  $('#gn').onclick=()=>{L.querySelector('.gate').innerHTML='<h1>이용할 수 없어요</h1><p>만 19세 이상만 이용할 수 있어요.</p>'};
 }
